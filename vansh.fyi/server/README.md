@@ -27,7 +27,7 @@ Production model calls are restricted to exact model/endpoint pairs in `PROVIDER
 
 Gemini uses minimal reasoning and Groq uses low reasoning to avoid spending the short output allowance on hidden reasoning. Requests retain bounded memory, cancellation, per-model cooldowns, a 500-token output cap, and the request-wide deadline. Slow attempts share the remaining generation budget so the later tiers still get a chance to answer.
 
-The OpenRouter tier uses `nvidia/nemotron-3.5-lightning:free`, then `dots-studio/dots-3-note-preview:free`, with reasoning disabled. Both returned grounded answers with reported cost zero in live checks on 2026-10-22. They replace the old Nemotron endpoint returning 404 and the Gemma endpoint returning upstream 429s. Rate-limit and unavailable responses honor `Retry-After` without blocking the visitor on a long retry; the next eligible fallback is tried instead. Free endpoints can still become unavailable or exhaust quota, so the daily health check probes the configured chain and verifies OpenRouter pricing.
+The OpenRouter tier uses `nvidia/nemotron-3.5-lightning:free` with reasoning disabled. Rate-limit and unavailable responses honor `Retry-After` without blocking the visitor on a long retry; the next eligible fallback is tried instead. Free endpoints can still become unavailable or exhaust quota, so the daily health check probes the configured chain and verifies OpenRouter pricing.
 
 
 ## Chat scope and memory

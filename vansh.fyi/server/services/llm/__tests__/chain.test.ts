@@ -156,7 +156,6 @@ it('keeps all three provider tiers in the cost-saving preference order', () => {
         'gemini/gemini-3.1-flash-lite',
         'groq/gpt-oss-120b',
         'openrouter/nemotron-3.5-lightning:free',
-        'openrouter/dots-3-note-preview:free',
     ]);
     expect(getProviderChain().filter((p) => p.baseUrl.includes('openrouter.ai')).every((p) => p.model.endsWith(':free'))).toBe(true);
 });
@@ -186,7 +185,7 @@ it('skips tiers with missing keys without changing the order of the remaining ti
     const groq = jest.replaceProperty(config.llm, 'groqApiKey', '');
     try {
         expect(getProviderChain().map((p) => p.id)).toEqual([
-            'openrouter/nemotron-3.5-lightning:free', 'openrouter/dots-3-note-preview:free',
+            'openrouter/nemotron-3.5-lightning:free',
         ]);
     } finally { gemini.restore(); groq.restore(); }
 });
@@ -198,22 +197,21 @@ it('falls through all three tiers and preserves each provider reasoning configur
         .mockResolvedValueOnce({ ok: false, status: 429, text: async () => 'quota' } as Response)
         .mockResolvedValueOnce({ ok: false, status: 503, text: async () => 'busy' } as Response)
         .mockResolvedValueOnce({ ok: false, status: 429, text: async () => 'quota' } as Response)
-        .mockResolvedValueOnce({ ok: false, status: 404, text: async () => 'unavailable' } as Response)
         .mockResolvedValueOnce({ ok: true, json: async () => ({ choices: [{ message: { content: 'A complete answer.' }, finish_reason: 'stop' }] }) } as Response);
     const timeouts = jest.spyOn(AbortSignal, 'timeout');
     try {
         const history = [{ role: 'user' as const, content: 'Earlier question' }, { role: 'assistant' as const, content: 'Earlier answer.' }];
         const result = await generateWithFallback({ system: 'rules', prompt: 'Follow-up', history });
         const chain = getProviderChain();
-        expect(result.provider).toBe(chain[4].id);
-        expect(result.failures).toHaveLength(4);
+        expect(result.provider).toBe(chain[3].id);
+        expect(result.failures).toHaveLength(3);
         expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(chain.map((p) => `${p.baseUrl}/chat/completions`));
         const bodies = fetchMock.mock.calls.map(([, options]) => JSON.parse(String(options?.body)));
-        expect(bodies.map((b) => b.reasoning_effort)).toEqual(['minimal', 'minimal', 'low', undefined, undefined]);
-        expect(bodies.map((b) => b.reasoning)).toEqual([undefined, undefined, undefined, { enabled: false }, { enabled: false }]);
+        expect(bodies.map((b) => b.reasoning_effort)).toEqual(['minimal', 'minimal', 'low', undefined]);
+        expect(bodies.map((b) => b.reasoning)).toEqual([undefined, undefined, undefined, { enabled: false }]);
         expect(bodies.every((b) => b.max_tokens === 500 && b.messages[1].content === 'Earlier question')).toBe(true);
-        expect(timeouts.mock.calls[0][0]).toBeLessThanOrEqual(4000);
-        expect(timeouts.mock.calls[0][0]).toBeGreaterThan(3000);
+        expect(timeouts.mock.calls[0][0]).toBeLessThanOrEqual(5000);
+        expect(timeouts.mock.calls[0][0]).toBeGreaterThan(4000);
     } finally { fetchMock.mockRestore(); warning.mockRestore(); timeouts.mockRestore(); }
 });
 
@@ -260,11 +258,11 @@ it.each(['120', 'Thu, 22 Oct 2026 10:02:00 GMT'])('honors Retry-After %s before 
         .mockResolvedValueOnce({ ok: false, status: 429, headers: new Headers({ 'Retry-After': retryAfter }), text: async () => 'Busy' } as Response)
         .mockResolvedValue({ ok: true, json: async () => ({ choices: [{ message: { content: 'A complete answer.' } }] }) } as Response);
     try {
-        expect((await generateWithFallback({ system: 's', prompt: 'p', providers })).provider).toBe(providers[1].id);
+        await expect(generateWithFallback({ system: 's', prompt: 'p', providers })).rejects.toThrow('HTTP 429');
         now = start + 61_000;
         fetchMock.mockClear();
-        expect((await generateWithFallback({ system: 's', prompt: 'p', providers })).provider).toBe(providers[1].id);
-        expect(fetchMock).toHaveBeenCalledTimes(1);
+        await expect(generateWithFallback({ system: 's', prompt: 'p', providers })).rejects.toThrow('cooling down');
+        expect(fetchMock).not.toHaveBeenCalled();
         now = start + 121_000;
         expect((await generateWithFallback({ system: 's', prompt: 'p', providers })).provider).toBe(providers[0].id);
     } finally { fetchMock.mockRestore(); warning.mockRestore(); clock.mockRestore(); }

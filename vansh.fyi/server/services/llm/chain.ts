@@ -74,12 +74,6 @@ const PROVIDER_CHAIN: ProviderSpec[] = [
         model: 'nvidia/nemotron-3.5-lightning:free',
         keyOf: () => config.llm.openRouterApiKey,
     },
-    {
-        id: 'openrouter/dots-3-note-preview:free',
-        baseUrl: 'https://openrouter.ai/api/v1',
-        model: 'dots-studio/dots-3-note-preview:free',
-        keyOf: () => config.llm.openRouterApiKey,
-    },
 ];
 
 /** How long a provider is skipped (per warm instance) after a failure, so a dead one doesn't add latency to every request. */
