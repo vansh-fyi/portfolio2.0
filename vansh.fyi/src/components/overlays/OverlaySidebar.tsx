@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, Copyright, Lock, X } from 'lucide-react';
+import { ChevronDown, Lock, X } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { usePortfolio } from '../../state/portfolio';
 import { CategoryIcon, ProjectLogo } from '../ProjectLogo';
@@ -77,7 +77,7 @@ const OverlaySidebar: React.FC<OverlaySidebarProps> = ({
 
   return (
     <aside className={`${isOpen ? 'absolute inset-0 z-50 bg-black' : 'hidden'} md:block md:static md:col-span-3 lg:col-span-3 min-h-0 h-full border-white/5 border-r`}>
-      <div className="flex flex-col h-[81%] pt-6 pr-3 pb-8 pl-4 space-y-6">
+      <div className="flex flex-col h-full min-h-0 pt-6 pr-3 pb-8 pl-4 space-y-6">
         <div>
           <h1 className="text-l font-semibold text-white tracking-tight">
             <div className="relative inline-block">
@@ -122,7 +122,7 @@ const OverlaySidebar: React.FC<OverlaySidebarProps> = ({
             </div>
           </h1>
         </div>
-        <nav className="overflow-y-auto space-y-6">
+        <nav className="flex-1 min-h-0 overflow-y-auto space-y-6">
           <div className="space-y-3">
             <div className="pr-1 pl-2 space-y-5">
               {searchQuery ? (
@@ -195,17 +195,6 @@ const OverlaySidebar: React.FC<OverlaySidebarProps> = ({
             </div>
           </div>
         </nav>
-      </div>
-      <div className="border-white/10 border-t pt-3 pr-2 pl-2">
-        <div className="flex items-center gap-3 rounded-xl bg-black/80 p-3 ring-1 ring-white/10">
-          <div className="inline-flex transition-[transform,translate,scale,opacity,background-color,border-color,color] active:scale-95 text-white/80 bg-white/10 w-8 h-8 rounded-full ring-white/10 ring-1 items-center justify-center flex-shrink-0">
-            <Copyright className="w-[20px] h-[20px] text-white/80 flex-shrink-0" strokeWidth={1.5} aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs lg:text-sm font-medium text-white">Vansh Grover, {new Date().getFullYear()}</p>
-            <p className="hidden lg:inline text-xs text-white/50">Created by Vansh Grover</p>
-          </div>
-        </div>
       </div>
     </aside>
   );
