@@ -20,7 +20,7 @@ const Header = () => {
 
   return (
     <header className="z-20 fixed top-0 right-0 left-0">
-      <div className="flex max-w-7xl mr-auto ml-auto pt-4 pr-6 pb-4 pl-6 items-center justify-between">
+      <div className="flex max-w-site mr-auto ml-auto pt-4 pr-6 pb-4 pl-6 items-center justify-between">
         {/* Left: brand + primary nav */}
         <div className="flex md:gap-x-8 md:pl-2 md:pt-2 md:pr-2 md:pb-2 bg-black/80 ring-white/10 ring-1 rounded-full pt-2 pr-4 pb-2 pl-2 backdrop-blur-sm gap-x-8 gap-y-4 items-center">
           <a href="#hero" onClick={goTo('hero')} className="flex gap-x-2 gap-y-2 items-center cursor-pointer transition-[transform,translate,scale,opacity,background-color,border-color,color] opacity-90">

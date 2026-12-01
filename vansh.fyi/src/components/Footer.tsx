@@ -2,7 +2,7 @@ import { NotebookText } from 'lucide-react';
 const Footer = () => {
   return (
     <footer className="border-t pt-10 pb-10 border-white/10">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+      <div className="mx-auto max-w-site px-6 lg:px-8">
         <div className="flex flex-col md:flex-row gap-4 gap-x-4 gap-y-4 items-center justify-between">
           <div className="flex gap-3 gap-x-3 gap-y-3 items-center">
             {/* White logo for dark mode */}

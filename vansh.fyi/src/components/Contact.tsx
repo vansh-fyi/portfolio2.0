@@ -5,7 +5,7 @@ import MeetingButton from './MeetingButton';
 const Contact = () => {
   return (
     <section className="scroll-animate lg:py-24 pt-20 pb-20 relative in-view" id="contact">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative">
+      <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-8 relative">
         <div className="text-center mb-12">
           <h2 className="sm:text-4xl lg:text-5xl text-3xl font-light tracking-tighter font-geist text-white mb-6">
             Let's Create Something

@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme {
+  --container-site: 105rem; /* 1680px: keeps header and sections aligned on large displays */
+}
+
 html {
   height: 100%;
   /* The page still scrolls (wheel, touch, keys, anchors); only the scrollbar itself is hidden. */

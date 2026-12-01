@@ -2,7 +2,7 @@ import { AppWindow, Blocks, Briefcase, Code, Goal, Sparkles, UserSearch, Workflo
 const Skills = () => {
   return (
     <section className="scroll-animate lg:py-24 in-view pt-24 pb-24 relative" id="features">
-      <div className="sm:px-6 lg:px-8 max-w-7xl mr-auto ml-auto pr-4 pl-4">
+      <div className="sm:px-6 lg:px-8 max-w-site mr-auto ml-auto pr-4 pl-4">
         <div className="text-center mb-16">
           <h2 className="sm:text-4xl lg:text-5xl text-3xl font-light tracking-tighter font-geist mb-6 text-white pointer-events-none">
             Illuminate Your
@@ -12,7 +12,7 @@ const Skills = () => {
             With my multidisciplinary skill set.
           </p>
         </div>
-        <div className="max-w-7xl mr-auto ml-auto">
+        <div className="max-w-site mr-auto ml-auto">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-6" id="industry-cards">
             {/* Card 1 */}
             <div className="fade-in-up hover:-translate-y-2 transition-[transform,translate,scale,opacity,background-color,border-color,box-shadow,color] duration-500 group hover:from-white/12 hover:to-white/10 hover:ring-white/20 bg-black/30 to-white/4 ring-white/10 ring-1 rounded-2xl pt-6 pr-6 pb-6 pl-6 relative backdrop-blur-lg">

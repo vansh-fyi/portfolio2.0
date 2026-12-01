@@ -55,7 +55,7 @@ const Hero = () => {
       </div>
       {/* Main content */}
       <main className="flex h-screen z-10 pt-20 relative items-end">
-        <section className="md:px-8 md:pb-16 lg:pb-20 w-full max-w-7xl mr-auto ml-auto pr-6 pb-16 pl-6">
+        <section className="md:px-8 md:pb-16 lg:pb-20 w-full max-w-site mr-auto ml-auto pr-6 pb-16 pl-6">
           <div className="grid grid-cols-1 md:grid-cols-12 md:gap-6 lg:gap-10 gap-x-8 gap-y-8 items-end">
             {/* Column 1: Tag + Headline */}
             <div className="md:col-span-5 lg:col-span-5 relative">

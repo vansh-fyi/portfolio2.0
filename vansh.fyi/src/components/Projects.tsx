@@ -21,7 +21,7 @@ const Projects = () => {
       className="scroll-animate lg:py-24 in-view pt-20 pb-20 relative"
       id="projects"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl mb-6 font-geist font-light text-white tracking-tighter pointer-events-none">
             Where creativity meets
