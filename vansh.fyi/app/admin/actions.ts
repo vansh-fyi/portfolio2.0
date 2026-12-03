@@ -6,7 +6,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { createAuthClient, isAdminEmail, requireAdmin } from '@/server/auth/admin';
-import { AdminError, deletePost, getPostById, savePost, setPublished } from '@/server/blog/admin-queries';
+import { AdminError, deletePost, discardDraft, getPostById, savePost, setPublished } from '@/server/blog/admin-queries';
 import { reindexPost, removePostFromIndex } from '@/server/blog/index-post';
 import { resetBlogOverviewCache } from '@/server/blog/overview';
 import { postInputSchema, publishProblems } from '@/server/blog/post-input';
@@ -98,22 +98,27 @@ function scheduleRemoval(slug: string) {
   });
 }
 
-export async function savePostAction(raw: unknown): Promise<ActionResult<{ id: string; slug: string; updatedAt: string }>> {
+const saveOptionsSchema = z.object({ live: z.boolean().optional(), baseRevision: z.string().max(64).nullable().optional() });
+
+export async function savePostAction(raw: unknown, rawOptions: unknown = {}): Promise<ActionResult<{ id: string; slug: string; revision: string; draft: boolean }>> {
   const admin = await requireAdmin();
   const parsed = postInputSchema.safeParse(raw);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     return { ok: false, error: issue.message, field: String(issue.path[0] ?? '') };
   }
+  const options = saveOptionsSchema.safeParse(rawOptions);
+  if (!options.success) return { ok: false, error: 'Invalid save request.' };
   try {
-    const { post, previous } = await savePost(admin, parsed.data);
+    const { post, previous, revision, draft } = await savePost(admin, parsed.data, options.data);
+    if (draft) return { ok: true, id: post.id, slug: post.slug, revision, draft };
     if (post.status === 'published') {
       revalidateBlog();
       scheduleIndex(post.id);
     }
     // A renamed slug leaves chunks under the old name; drop them
     if (previous && previous.slug !== post.slug) scheduleRemoval(previous.slug);
-    return { ok: true, id: post.id, slug: post.slug, updatedAt: post.updated_at };
+    return { ok: true, id: post.id, slug: post.slug, revision, draft };
   } catch (error) {
     return fail(error);
   }
@@ -133,6 +138,17 @@ export async function setPublishedAction(id: string, published: boolean): Promis
     revalidateBlog();
     scheduleIndex(post.id); // published -> indexed, unpublished -> removed
     return { ok: true, status: post.status, publishedAt: post.published_at };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+export async function discardDraftAction(id: string): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  if (!z.string().uuid().safeParse(id).success) return { ok: false, error: 'Invalid post.' };
+  try {
+    await discardDraft(admin, id);
+    return { ok: true };
   } catch (error) {
     return fail(error);
   }

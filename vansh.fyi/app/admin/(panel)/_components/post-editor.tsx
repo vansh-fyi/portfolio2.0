@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import { deletePostAction, reindexPostAction, savePostAction, setPublishedAction } from '../../actions';
+import { deletePostAction, discardDraftAction, reindexPostAction, savePostAction, setPublishedAction } from '../../actions';
 import { normalizeTags } from '@/server/blog/post-input';
 import { slugify } from '@/server/blog/markdown';
 import type { MediaItem } from '@/server/media/admin';
@@ -28,6 +28,11 @@ export interface EditablePost {
   updated_at: string;
   ursa_indexed_at: string | null;
   ursa_error: string | null;
+  /** Fingerprint of the content loaded, to detect edits made elsewhere */
+  revision: string;
+  /** The fields above are unpublished edits to a live post */
+  has_draft: boolean;
+  live_slug: string;
 }
 
 type Fields = Pick<EditablePost, 'title' | 'slug' | 'excerpt' | 'body_md' | 'tags' | 'seo_title' | 'seo_description' | 'cover_media_id'>;
@@ -52,6 +57,10 @@ export default function PostEditor({ initial, media: initialMedia }: { initial: 
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string; field?: string } | null>(null);
   const [view, setView] = useState<'write' | 'preview'>('write');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [hasDraft, setHasDraft] = useState(initial?.has_draft ?? false);
+  const [liveSlug, setLiveSlug] = useState(initial?.live_slug ?? '');
+  const revisionRef = useRef(initial?.revision ?? null);
   const [ursa, setUrsa] = useState<{ indexedAt: string | null; error: string | null }>({ indexedAt: initial?.ursa_indexed_at ?? null, error: initial?.ursa_error ?? null });
   const [pending, startTransition] = useTransition();
   const previewText = useDeferredValue(fields.body_md);
@@ -72,28 +81,37 @@ export default function PostEditor({ initial, media: initialMedia }: { initial: 
     setMessage(null);
   };
 
-  /** Saves; resolves true when the post is stored (so publish can continue). */
-  const save = useCallback(async (): Promise<boolean> => {
-    const result = await savePostAction({ id, ...fields });
-    if (!result.ok) {
-      setMessage({ kind: 'error', text: result.error, field: result.field });
-      return false;
-    }
-    setSaved(fields);
-    setMessage({ kind: 'ok', text: 'Saved.' });
-    if (!id) {
-      setId(result.id);
-      router.replace(`/admin/posts/${result.id}`);
-    }
-    return true;
-  }, [id, fields, router]);
+  /**
+   * Saves; resolves to the post's id when stored (so publish can continue), otherwise null.
+   * On a published post this keeps a draft unless `live` is set.
+   */
+  const save = useCallback(
+    async (live = false): Promise<string | null> => {
+      const result = await savePostAction({ id, ...fields }, { live, baseRevision: revisionRef.current });
+      if (!result.ok) {
+        setMessage({ kind: 'error', text: result.error, field: result.field });
+        return null;
+      }
+      revisionRef.current = result.revision;
+      setSaved(fields);
+      setHasDraft(result.draft);
+      if (!result.draft) setLiveSlug(result.slug);
+      setMessage({ kind: 'ok', text: result.draft ? 'Draft saved. The live post is unchanged.' : 'Saved.' });
+      if (!id) {
+        setId(result.id);
+        router.replace(`/admin/posts/${result.id}`);
+      }
+      return result.id;
+    },
+    [id, fields, router],
+  );
 
-  const onSave = () => startTransition(() => void save());
+  const onSave = () => startTransition(async () => void (await save()));
 
   const onPublish = (publish: boolean) =>
     startTransition(async () => {
-      if (publish && (dirty || !id) && !(await save())) return;
-      const target = id ?? (await savedId());
+      let target = id;
+      if (publish && (dirty || hasDraft || !id)) target = await save(true);
       if (!target) return;
       const result = await setPublishedAction(target, publish);
       if (!result.ok) return setMessage({ kind: 'error', text: result.error });
@@ -102,12 +120,19 @@ export default function PostEditor({ initial, media: initialMedia }: { initial: 
       setMessage({ kind: 'ok', text: publish ? 'Published. The site is updated.' : 'Moved back to drafts.' });
     });
 
-  // After the first save of a new post the id state updates on the next render; read it from the URL-safe ref
-  const idRef = useRef(id);
-  useEffect(() => {
-    idRef.current = id;
-  }, [id]);
-  const savedId = async () => idRef.current;
+  const onDiscard = () => {
+    if (!confirmDiscard) {
+      setConfirmDiscard(true);
+      window.setTimeout(() => setConfirmDiscard(false), 4000);
+      return;
+    }
+    if (!id) return;
+    startTransition(async () => {
+      const result = await discardDraftAction(id);
+      if (!result.ok) return setMessage({ kind: 'error', text: result.error });
+      window.location.reload();
+    });
+  };
 
   const onReindex = () =>
     startTransition(async () => {
@@ -189,21 +214,22 @@ export default function PostEditor({ initial, media: initialMedia }: { initial: 
             {status === 'published' ? 'Published' : 'Draft'}
           </span>
           {dirty && <span className="text-xs text-white/50">Unsaved changes</span>}
+          {!dirty && hasDraft && <span className="text-xs text-amber-300">Draft changes not live yet</span>}
           {status === 'published' && id && <UrsaStatus indexedAt={ursa.indexedAt} error={ursa.error} />}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {status === 'published' && fields.slug && (
-            <a href={`/blog/${fields.slug}`} target="_blank" rel="noopener noreferrer" className={secondary}>
+          {status === 'published' && liveSlug && (
+            <a href={`/blog/${liveSlug}`} target="_blank" rel="noopener noreferrer" className={secondary}>
               View live ↗
             </a>
           )}
-          {status === 'published' && id && !dirty && (
+          {status === 'published' && id && !dirty && !hasDraft && (
             <button type="button" onClick={onReindex} disabled={pending} className={secondary} title="Make Ursa re-read this post now">
               Re-index
             </button>
           )}
           <button type="button" onClick={onSave} disabled={pending || (!dirty && !!id)} className={secondary}>
-            {pending ? 'Working…' : 'Save'}
+            {pending ? 'Working…' : status === 'published' ? 'Save draft' : 'Save'}
           </button>
           {status === 'draft' ? (
             <button type="button" onClick={() => onPublish(true)} disabled={pending} className={primary}>
@@ -211,9 +237,14 @@ export default function PostEditor({ initial, media: initialMedia }: { initial: 
             </button>
           ) : (
             <>
-              {dirty && (
+              {(dirty || hasDraft) && (
                 <button type="button" onClick={() => onPublish(true)} disabled={pending} className={primary}>
-                  Save &amp; update live
+                  Update live
+                </button>
+              )}
+              {hasDraft && (
+                <button type="button" onClick={onDiscard} disabled={pending} className={secondary}>
+                  {confirmDiscard ? 'Click again to discard' : 'Discard draft'}
                 </button>
               )}
               <button type="button" onClick={() => onPublish(false)} disabled={pending} className={secondary}>
@@ -284,8 +315,8 @@ export default function PostEditor({ initial, media: initialMedia }: { initial: 
             placeholder="my-post-title"
             className={`${input} ${fieldError('slug')}`}
           />
-          {status === 'published' && initial && fields.slug !== initial.slug && (
-            <span className="mt-2 block text-xs text-amber-300">This post is live. Changing the slug breaks existing links to it.</span>
+          {status === 'published' && liveSlug && fields.slug !== liveSlug && (
+            <span className="mt-2 block text-xs text-amber-300">This post is live. When you update it, the old address will redirect to the new one.</span>
           )}
         </label>
         <label className="block md:col-span-2">

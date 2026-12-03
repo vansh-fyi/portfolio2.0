@@ -1,8 +1,9 @@
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { requireAdmin } from '@/server/auth/admin';
-import { getPostById } from '@/server/blog/admin-queries';
+import { getPostById, getPostDraft } from '@/server/blog/admin-queries';
 import { listMedia } from '@/server/media/admin';
+import { revisionOf } from '@/server/blog/revision';
 import PostEditor, { type EditablePost } from '../../_components/post-editor';
 
 export default async function EditPostPage({ params }: { params: Promise<{ id: string }> }) {
@@ -12,16 +13,22 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
   const post = await getPostById(admin, id);
   if (!post) notFound();
 
+  const draft = await getPostDraft(admin, post.id);
+  const content = draft ?? post;
+
   const initial: EditablePost = {
     id: post.id,
-    title: post.title,
-    slug: post.slug,
-    excerpt: post.excerpt ?? '',
-    body_md: post.body_md,
-    tags: post.tags.join(', '),
-    seo_title: post.seo_title ?? '',
-    seo_description: post.seo_description ?? '',
-    cover_media_id: post.cover_media_id,
+    title: content.title,
+    slug: content.slug,
+    excerpt: content.excerpt ?? '',
+    body_md: content.body_md,
+    tags: content.tags.join(', '),
+    seo_title: content.seo_title ?? '',
+    seo_description: content.seo_description ?? '',
+    cover_media_id: content.cover_media_id,
+    revision: revisionOf(content),
+    has_draft: !!draft,
+    live_slug: post.slug,
     status: post.status,
     published_at: post.published_at,
     updated_at: post.updated_at,

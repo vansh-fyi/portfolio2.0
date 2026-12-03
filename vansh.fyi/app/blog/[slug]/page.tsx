@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { formatDate, jsonLd } from '@/lib/format';
 import { SITE_URL } from '@/lib/site';
 import { excerptFrom, extractHeadings, extractMediaIds } from '@/server/blog/markdown';
 import { bestUrl, srcSet } from '@/server/blog/media-url';
 import { getMediaByIds, getPublishedPost, listPublishedSlugs } from '@/server/blog/queries';
+import { redirectTargetFor } from '@/server/blog/redirects';
 import BlogShell from '../_components/blog-shell';
 import PostMarkdown from '../_components/markdown';
 import Toc from '../_components/toc';
@@ -46,8 +47,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 }
 
 export default async function PostPage({ params }: { params: Promise<Params> }) {
-  const post = await getPublishedPost((await params).slug);
-  if (!post) notFound();
+  const { slug } = await params;
+  const post = await getPublishedPost(slug);
+  if (!post) {
+    const target = await redirectTargetFor(slug);
+    if (target) permanentRedirect(`/blog/${target}`);
+    notFound();
+  }
 
   const media = await getMediaByIds(extractMediaIds(post.body_md));
   const headings = extractHeadings(post.body_md);

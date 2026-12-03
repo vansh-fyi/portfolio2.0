@@ -310,6 +310,7 @@ function ListingRow({ projectId, initial, sections, defaultId }: { projectId: st
   const [url, setUrl] = useState(initial?.url ?? '');
   const [message, setMessage] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const changed = !initial || sectionId !== initial.section_id || url !== initial.url;
 
   const save = () =>
@@ -319,13 +320,19 @@ function ListingRow({ projectId, initial, sections, defaultId }: { projectId: st
       setMessage(null);
       router.refresh();
     });
-  const remove = () =>
+  const remove = () => {
+    if (!confirmRemove) {
+      setConfirmRemove(true);
+      window.setTimeout(() => setConfirmRemove(false), 4000);
+      return;
+    }
     start(async () => {
       if (!initial) return;
       const result = await deletePlacementAction(initial.id);
       if (!result.ok) return setMessage(result.error);
       router.refresh();
     });
+  };
 
   return (
     <li className="rounded-xl bg-white/5 p-3 ring-1 ring-white/10">
@@ -344,8 +351,8 @@ function ListingRow({ projectId, initial, sections, defaultId }: { projectId: st
             {initial ? 'Save' : 'Add'}
           </button>
           {initial && (
-            <button type="button" onClick={remove} disabled={pending} className={danger} aria-label={`Remove listing ${initial.id}`}>
-              Remove
+            <button type="button" onClick={remove} disabled={pending} className={confirmRemove ? `${button} bg-red-500 text-white` : danger} aria-label={`${confirmRemove ? 'Confirm removing' : 'Remove'} listing ${initial.id}`}>
+              {confirmRemove ? 'Click again' : 'Remove'}
             </button>
           )}
         </div>
