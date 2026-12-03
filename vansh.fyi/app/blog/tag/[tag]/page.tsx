@@ -29,7 +29,7 @@ export default async function TagPage({ params }: { params: Promise<Params> }) {
   if (posts.length === 0) notFound(); // unknown or emptied tags are real 404s, not thin pages
 
   return (
-    <BlogShell>
+    <BlogShell wide>
       <header className="mb-10">
         <Link href="/blog" className="mb-6 inline-block text-sm text-white/50 transition-[transform,translate,scale,opacity,background-color,border-color,color] hover:text-white">
           ← All posts
@@ -41,7 +41,7 @@ export default async function TagPage({ params }: { params: Promise<Params> }) {
 
       <TagFilter tags={tags} active={tag} />
 
-      <div className="grid gap-6">
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {posts.map((post) => (
           <PostCard key={post.id} post={post} />
         ))}

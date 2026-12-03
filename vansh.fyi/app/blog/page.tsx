@@ -18,7 +18,7 @@ export default async function BlogIndex() {
   const [posts, tags] = await Promise.all([listPublishedPosts(), listTags()]);
 
   return (
-    <BlogShell>
+    <BlogShell wide>
       <header className="mb-10">
         <h1 className="mb-4 text-3xl font-light tracking-tighter font-geist text-white sm:text-4xl lg:text-5xl">
           Writing
@@ -32,7 +32,7 @@ export default async function BlogIndex() {
       {posts.length === 0 ? (
         <p className="rounded-2xl bg-black/30 p-8 text-center text-white/50 ring-1 ring-white/10">No posts yet. Check back soon.</p>
       ) : (
-        <div className="grid gap-6">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {posts.map((post) => (
             <PostCard key={post.id} post={post} />
           ))}

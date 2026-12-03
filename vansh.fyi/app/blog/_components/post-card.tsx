@@ -13,7 +13,7 @@ export default function PostCard({ post }: { post: PostWithCover }) {
           <img
             src={bestUrl(cover, 960)}
             srcSet={srcSet(cover)}
-            sizes="(min-width: 768px) 720px, 100vw"
+            sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
             alt={cover.alt}
             width={cover.width}
             height={cover.height}
