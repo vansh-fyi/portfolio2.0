@@ -1,7 +1,14 @@
 @import "tailwindcss";
 
+/* Shared width for header, sections and overlay windows */
 @theme {
-  --container-site: 105rem; /* 1680px: keeps header and sections aligned on large displays */
+  --container-site: 80rem; /* 1280px: keeps side margins on laptops */
+}
+
+@media (min-width: 1800px) {
+  :root {
+    --container-site: 105rem; /* 1680px: large desktop displays */
+  }
 }
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
