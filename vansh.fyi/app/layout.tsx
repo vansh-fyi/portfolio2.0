@@ -10,7 +10,7 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-inter', display: 'swap' });
 const geist = Geist({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-geist', display: 'swap' });
 
-const TITLE = 'Vansh Grover | Product Designer';
+const TITLE = 'Vansh Grover | Design Engineer';
 const SHORT_DESCRIPTION =
   'Product design, AI systems and modern web applications. Explore projects and ask Ursa, the AI assistant.';
 const OG_IMAGE = '/images/aether.jpg';
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description:
-    'Vansh Grover is a Product Designer who simplifies user flows, designs intuitive interfaces and builds modern web applications with AI. Explore projects and ask Ursa, the AI assistant.',
+    'Vansh Grover is a Design Engineer who simplifies user flows, designs intuitive interfaces and builds modern web applications with AI. Explore projects and ask Ursa, the AI assistant.',
   authors: [{ name: 'Vansh Grover' }],
   alternates: { canonical: '/' },
   icons: { icon: '/images/logo_dark.png' },

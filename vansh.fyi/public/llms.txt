@@ -1,7 +1,7 @@
 # Vansh Grover - Portfolio
 
 ## Summary
-Vansh Grover is a Product Designer and multidisciplinary creative. He specializes in simplifying user flows, building modern web applications with AI, and designing intuitive interfaces. He has a background in Physics (B.Sc. Honors) and User Experience Design (M.Des), with additional certifications in AI/ML from Caltech.
+Vansh Grover is a Design Engineer and multidisciplinary creative. He specializes in simplifying user flows, building modern web applications with AI, and designing intuitive interfaces. He has a background in Physics (B.Sc. Honors) and User Experience Design (M.Des), with additional certifications in AI/ML from Caltech.
 
 ## Skills
 - Product Design

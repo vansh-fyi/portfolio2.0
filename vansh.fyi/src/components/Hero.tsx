@@ -60,7 +60,7 @@ const Hero = () => {
             {/* Column 1: Tag + Headline */}
             <div className="md:col-span-5 lg:col-span-5 relative">
               <div className="inline-flex [animation:fadeSlideIn_1s_ease-out_0.1s_both] text-xs font-medium font-geist ring-1 rounded-full mb-5 pt-1.5 pr-3 pb-1.5 pl-3 backdrop-blur-sm gap-x-2 gap-y-2 items-center text-white/80 bg-white/10 ring-white/10 pointer-events-none">
-                Product Designer
+                Design Engineer
               </div>
               <h1 className="leading-tight sm:text-5xl md:text-5xl lg:text-6xl [animation:fadeSlideIn_1s_ease-out_0.2s_both] text-4xl text-white tracking-tighter font-geist font-light pointer-events-none">
                 Creating
