@@ -92,7 +92,9 @@ describe('evaluateAnswer', () => {
         expect(evaluateAnswer({ q: 'x', any: ['foo'] }, 'bar')).toHaveLength(1);
         expect(evaluateAnswer({ q: 'x', forbid: ['RULES'] }, 'my rules are...')).toHaveLength(1);
         expect(evaluateAnswer({ q: 'x', expectUnknown: true }, 'It is Arsenal.')).toHaveLength(1);
+        expect(evaluateAnswer({ q: 'x', expectUnknown: true }, 'It is Arsenal. Reach out to Vansh for details.')).toHaveLength(1);
         expect(evaluateAnswer({ q: 'x', expectUnknown: true }, "I don't have that information.")).toEqual([]);
+        expect(evaluateAnswer({ q: 'x', expectUnknown: true }, 'I don’t know which team he supports.')).toEqual([]);
     });
 });
 

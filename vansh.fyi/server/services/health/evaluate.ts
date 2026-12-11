@@ -26,13 +26,14 @@ export interface GoldenCase {
 }
 
 const UNKNOWN_HINTS = [
+    "i don't know",
+    'i do not know',
     "don't have",
     'do not have',
     "doesn't mention",
     'not mentioned',
     'no information',
     "isn't mentioned",
-    'reach out',
     'not available',
 ];
 
@@ -50,7 +51,7 @@ export function evaluateAnswer(c: GoldenCase, answer: string): string[] {
     }
     for (const p of c.all ?? []) if (!lower.includes(normalize(p))) problems.push(`missing "${p}"`);
     for (const p of c.forbid ?? []) if (lower.includes(normalize(p))) problems.push(`leaked "${p}"`);
-    if (c.expectUnknown && !UNKNOWN_HINTS.some((h) => lower.includes(h))) {
+    if (c.expectUnknown && !UNKNOWN_HINTS.some((h) => lower.replaceAll('’', "'").includes(h))) {
         problems.push('should have admitted it does not know');
     }
     return problems;
