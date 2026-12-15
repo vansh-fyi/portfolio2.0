@@ -9,7 +9,7 @@ import clarity from '@microsoft/clarity';
 
 // Initialize Microsoft Clarity
 if (import.meta.env.PROD) {
-  clarity.init('uc47h0l6ty');
+  clarity.init('ztf6fadi19');
 }
 
 createRoot(document.getElementById('root')!).render(

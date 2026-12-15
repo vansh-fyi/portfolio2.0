@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { scheduleWarmup } from '@/src/utils/warmup';
 
-const CLARITY_PROJECT_ID = 'uc47h0l6ty';
+const CLARITY_PROJECT_ID = 'ztf6fadi19';
 
 export default function Analytics() {
   useEffect(() => {
