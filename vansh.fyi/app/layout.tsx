@@ -1,14 +1,10 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Inter } from 'next/font/google';
 import { SITE_URL } from '@/lib/site';
 import { themeInitScript } from '@/lib/theme';
 import { loadRecoveryScript } from '@/lib/load-recovery';
 import Analytics from './analytics';
 import Providers from './providers';
 import './globals.css';
-
-const inter = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-inter', display: 'swap' });
-const geist = Geist({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-geist', display: 'swap' });
 
 const TITLE = 'Vansh Grover | Design Engineer';
 const SHORT_DESCRIPTION =
@@ -38,7 +34,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${geist.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth">
       <body suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: loadRecoveryScript }} />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

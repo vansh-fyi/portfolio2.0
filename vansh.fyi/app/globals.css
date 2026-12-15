@@ -1,4 +1,11 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/geist";
+
+:root {
+  --font-inter: "Inter Variable", Arial, sans-serif;
+  --font-geist: "Geist Variable", Arial, sans-serif;
+}
 
 /* Shared width for header, sections and overlay windows */
 @theme {
