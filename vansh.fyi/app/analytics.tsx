@@ -1,27 +1,17 @@
 'use client';
 
-import { useEffect } from 'react';
+import ClarityConsent from '@/src/components/ClarityConsent';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import { scheduleWarmup } from '@/src/utils/warmup';
-
-const CLARITY_PROJECT_ID = 'ztf6fadi19';
 
 export default function Analytics() {
-  useEffect(() => {
-    if (process.env.NODE_ENV !== 'production') return;
-    let cancelled = false;
-    const cancelWarmup = scheduleWarmup(() => {
-      void import('@microsoft/clarity').then(({ default: clarity }) => {
-        if (!cancelled) clarity.init(CLARITY_PROJECT_ID);
-      });
-    });
-    return () => { cancelled = true; cancelWarmup(); };
-  }, []);
-  return <SpeedInsights beforeSend={(event) => {
-    const url = new URL(event.url);
-    if (url.pathname.startsWith('/admin')) return null;
-    url.search = '';
-    url.hash = '';
-    return { ...event, url: url.toString() };
-  }} />;
+  return <>
+    <ClarityConsent enabled={process.env.NODE_ENV === 'production'} />
+    <SpeedInsights beforeSend={(event) => {
+        const url = new URL(event.url);
+        if (url.pathname.startsWith('/admin')) return null;
+        url.search = '';
+        url.hash = '';
+        return { ...event, url: url.toString() };
+    }} />
+  </>;
 }
